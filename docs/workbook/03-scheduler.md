@@ -52,7 +52,7 @@ Create `kernel/scheduler.h`, `kernel/scheduler.c` and `tests/test_scheduler.c`. 
 void dispatch(Task *tasks, size_t count, uint64_t now_ms);
 ```
 
-The header needs `<stddef.h>` and `<stdint.h>` plus include guards. In the test, implement small callbacks that append one letter to a bounded trace. Use `<assert.h>`. Clear the trace between rows while keeping task state. Start A at deadline 500 with period 500 and B with period zero. No real sleeps.
+The header needs `<stddef.h>` and `<stdint.h>` plus include guards. In the test, implement small callbacks that append one letter to a bounded trace. Use `<assert.h>`. Clear the trace between rows while keeping task state. Start A at deadline 500 with period 500 and B with period zero. No real sleeps. Create the `kernel/` and `tests/` directories under the firmware project root if needed. After writing the test, implement dispatch so every row passes; check both the trace and the stored deadline.
 
 | Injected time | Trace for this pass | Next A deadline | Total A calls |
 |---|---|---|---|

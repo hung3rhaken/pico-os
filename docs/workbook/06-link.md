@@ -8,6 +8,8 @@ A symbol is the name the linker uses to connect a call with its definition. An A
 
 ### Determine the actual target
 
+Use the firmware directory containing `CMakeLists.txt` for all commands. If the extension uses `build/`, replace every `build-arm` below with `build`, including Cargo’s target directory. Do not select the Rust ABI from the A-series lab flags.
+
 Inspect the compile command for **your main C source** in `build-arm/compile_commands.json`, or in a verbose rebuild of your own build directory. Use `cmake --build build-arm --verbose` after touching that source. If unchanged files produce no command, use Ninja's `ninja -C build-arm -t commands`. Look for Cortex-M33, Thumb, and `-mfloat-abi=...`.
 
 | Arm GCC float ABI | Rust target for this M33 |
@@ -28,7 +30,7 @@ Set the variable to the matching row each time you open a new shell, or put the 
 
 ## Challenge A · A board-facing wrapper
 
-Run `cargo new --lib --vcs none rust/shell_ffi` from the repository root. Keep the two crates independent with **no parent Cargo workspace** for this exercise. Give the new crate these manifest settings, merging into existing tables. Keep its package name `shell_ffi`.
+Run `cargo new --lib --vcs none rust/shell_ffi` from the firmware project root. Keep the two crates independent with **no parent Cargo workspace** for this exercise. Give the new crate these manifest settings, merging into existing tables. Keep its package name `shell_ffi`.
 
 ```toml
 [lib]
@@ -55,7 +57,7 @@ pub extern "C" fn minios_shell_version() -> u32 {
 
 The attribute preserves the link name. The ABI is selected by `extern "C"`. On the C side, include `<stdint.h>` and declare `uint32_t minios_shell_version(void);` in a small header. Use the result in your existing line inspector, printing it with `PRIu32` from `<inttypes.h>`.
 
-Build only the wrapper for the device. Run these commands from the repository root with your chosen target.
+Build only the wrapper for the device. Run these commands from the firmware project root with your chosen target.
 
 ```sh
 cargo build --manifest-path rust/shell_ffi/Cargo.toml --release --target "$RUST_TARGET" --target-dir build-arm/cargo
@@ -82,7 +84,7 @@ add_dependencies(minios rust_shell)
 target_link_libraries(minios "${archive}")
 ```
 
-Use current CMake (3.18 or newer for `find_program(... REQUIRED)`). A custom target invokes Cargo on each build. Cargo checks whether work is needed. `BYPRODUCTS` tells Ninja which rule produces the archive. Keep the CMake invocation at the repository root. If VS Code cannot locate Cargo, restart it after installing Rust or launch it from a shell where `cargo --version` works.
+Use current CMake (3.18 or newer for `find_program(... REQUIRED)`). A custom target invokes Cargo on each build. Cargo checks whether work is needed. `BYPRODUCTS` tells Ninja which rule produces the archive. Keep the CMake invocation at the firmware project root. If VS Code cannot locate Cargo, restart it after installing Rust or launch it from a shell where `cargo --version` works.
 
 ## Checkpoint
 

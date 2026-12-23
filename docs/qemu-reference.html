@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QEMU &amp; GDB · Cortex-M33 lab reference</title>
+<style>
+:root{--ink:#172e3b;--green:#00695e;--rust:#a43f1b;--muted:#465e69;--line:#cbd9d7;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#e8eeed;font:16px/1.44 system-ui,sans-serif}
+article,nav,aside{width:min(1040px,100%);margin:auto}
+nav,header,nav div,h2,.keys{display:flex;align-items:center}
+nav,header{justify-content:space-between}
+nav{position:sticky;top:0;z-index:2;background:#e8eeed;gap:12px;padding:12px 0}
+nav div{gap:8px}
+a{color:var(--green);text-underline-offset:.2em}
+nav a,button,select{font:bold .9rem var(--mono);color:var(--green);padding:10px 12px;border:1px solid #aac5bf;border-radius:6px;cursor:pointer;background:white;text-decoration:none}
+button{color:white;background:var(--green);border-color:var(--green)}
+nav a:hover,select:hover{background:#e0f5ee}
+button:hover{background:var(--ink)}
+:focus-visible{outline:3px solid #dc7f49;outline-offset:3px}
+nav a[aria-current]{background:var(--ink);color:white;border-color:var(--ink)}
+article{background:white;border-top:6px solid var(--green);box-shadow:0 6px 36px #152b3210;padding:clamp(22px,4vw,48px);margin-bottom:26px}
+article,section{scroll-margin-top:78px}
+h1,h2,p,pre{margin:0}
+header,.num,h2 span,pre,code{font-family:var(--mono)}
+header,.num,h2 span{color:var(--green);font-weight:bold;text-transform:uppercase;letter-spacing:.085em}
+header{font-size:.84em}
+.num span{color:var(--muted)}
+h1{font-size:clamp(30px,5vw,47px);line-height:1.13;letter-spacing:-.05em;margin-top:6px}
+.keys{align-items:stretch;background:var(--ink);color:#fff;border-radius:10px;padding:19px 0;margin:20px 0 24px}
+.keys>div{flex:1;padding:0 20px}
+.keys>div+div{border-left:1px solid #50636d}
+.keys>div>code{display:block;color:#9bead7;font-size:1.1em;margin-bottom:4px}
+.keys p{font-size:.92em}
+.keys p code{color:#ffb48e}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 34px}
+section{border-top:1.5px solid var(--line);padding-top:13px;break-inside:avoid}
+h2{gap:10px;font-size:1.21em;letter-spacing:-.022em}
+h2 span{font-size:.7em}
+section>*+*{margin-top:9px}
+code{font-size:.96em;font-weight:600;white-space:nowrap}
+pre{background:#f1f5f5;border-radius:6px;padding:11px 13px;font-size:.9em;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+pre code{font:inherit;white-space:inherit;font-weight:600}
+pre i{color:var(--muted);font-style:normal;font-weight:400}
+section p{font-size:.94em}
+section p code,table code{color:var(--green)}
+table{font-size:.91em;border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:5px 0;vertical-align:top}
+th{width:1%;padding-right:13px}
+th code{white-space:pre}
+tr+tr>*{border-top:1px solid #e3ebe9}
+footer{border-left:4px solid var(--rust);background:#fff5ee;padding:12px 16px;margin-top:22px;font-size:.9em}
+footer strong{color:var(--rust);margin-right:.5em}
+aside{padding:0 10px 24px;color:var(--muted);font-size:.86em;text-align:center}
+@media screen and (max-width:1070px){nav{padding:10px}}
+@media screen and (max-width:870px){
+.grid{grid-template-columns:1fr}
+.keys{flex-direction:column;padding:2px 15px}
+.keys>div{display:grid;align-items:center;grid-template-columns:12em 1fr;padding:12px 0}
+.keys>div+div{border:0;border-top:1px solid #50636d}
+.keys>div>code{margin:0;font-size:1em}
+nav a,button,select{padding:9px 7px;font-size:.8rem}select{max-width:180px}
+}
+@media screen and (max-width:680px){
+nav{flex-wrap:wrap;gap:7px}nav div{flex:1 1 100%;gap:6px}nav a{text-align:center;flex:1;padding:8px 0}select{flex:1;min-width:0;max-width:none}
+article,section{scroll-margin-top:105px}article{padding:18px;margin-bottom:12px}
+body{font-size:15px}.keys>div{display:block}.keys>div>code{margin-bottom:2px}
+header{font-size:.73em;letter-spacing:.04em}
+pre{font-size:.86em;padding:10px}
+td code,p code,footer code{white-space:normal;overflow-wrap:anywhere}
+th{padding-right:9px}
+}
+@media screen and (max-width:370px){
+th,td{display:block;width:auto}th{padding-bottom:0}td{padding-top:2px}tr+tr>td{border-top:0}
+}
+@page{size:A4 portrait;margin:11mm 12mm}
+@media print{
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:white;font:9.6pt/1.29 Arial,sans-serif}
+nav,aside{display:none}
+article{width:auto;margin:0;padding:0;border:0;box-shadow:none}
+article+article{break-before:page}
+h1{font-size:24pt;margin-top:3px}
+.keys{margin:11px 0 13px;padding:11px 0}
+.keys>div{padding:0 12px}
+.keys>div>code{margin-bottom:2px}
+.grid{gap:14px 22px}
+section{padding-top:7px}
+section>*+*{margin-top:6px}
+h2{font-size:12pt}
+pre{font-size:8.8pt;line-height:1.32;padding:8px 9px}
+th,td{padding:3px 0}
+th{padding-right:10px}
+footer{padding:9px 12px;margin-top:13px}
+}
+section p code,td code{white-space:normal;overflow-wrap:anywhere}
+.grid>*{min-width:0}
+.copy{display:block;margin:6px 0 0 auto;padding:5px 9px;font-size:.78rem}
+@media print{.copy{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<nav aria-label="Reference pages">
+<div><a href="#p1">01 Launch</a><a href="#p2">02 Inspect</a><a href="#p3">03 Recover</a></div>
+<div><select hidden aria-label="Jump to a topic"><option value="">Jump to a topic…</option></select><button hidden type="button">Print / PDF</button></div>
+</nav>
+<main>
+<article id="p1">
+<header>QEMU / Cortex-M33 lab <div class="num">01 <span>/ 03</span></div></header>
+<h1>Launch your first machine</h1>
+<div class="keys">
+<div><code>Host · your Mac</code><p>Runs the tools. Your shell starts two programs in separate terminals.</p></div>
+<div><code>QEMU · terminal 1</code><p>Models an Arm board, loads your bytes and executes instructions.</p></div>
+<div><code>GDB · terminal 2</code><p>Connects to QEMU to pause, step and inspect the simulated CPU.</p></div>
+</div>
+<div class="grid">
+<section><h2><span>01</span>What are we emulating?</h2>
+<p>Imagine a board on your desk with a debugger attached. QEMU provides the board in software, including the CPU, RAM and devices. Your program runs directly on it, without a guest OS.</p>
+<p><code>mps2-an505</code> models an Arm development board with a Cortex-M33. It shares a CPU architecture with Pico 2, not its memory map, boot ROM or USB hardware. Use the lab image, not Pico firmware.</p></section>
+<section><h2><span>02</span>Check the host · shell</h2>
+<pre data-copy><code>qemu-system-arm --version
+qemu-system-arm -machine help | grep mps2-an505
+arm-none-eabi-gdb --version</code></pre>
+<p>Look for the board name, not just a version. Use <code>qemu-system-arm</code> for a whole board. <code>qemu-arm</code> is for individual userspace programs. If GDB is missing, repeat A0’s Arm toolchain PATH setup in terminal 2.</p></section>
+<section><h2><span>03</span>Choose the matching files</h2>
+<p>After A2, open two terminals in the lab directory. From the repository root, run this in each:</p>
+<pre data-copy><code>cd lab
+ls -l build/lab.bin build/lab.elf</code></pre>
+<p>The <b>BIN</b> is the flat image for QEMU. The <b>ELF</b> gives GDB addresses, function names and source lines. Both must come from the same link. Opening an ELF in GDB does not send its code to QEMU.</p></section>
+<section><h2><span>04</span>Start paused · terminal 1</h2>
+<pre data-copy><code>qemu-system-arm -M mps2-an505 -nographic -kernel build/lab.bin -S -gdb tcp:127.0.0.1:1234</code></pre>
+<p>Run as one line. <b>A blank terminal is expected.</b> QEMU owns that terminal and the CPU is paused. The A2 program never writes to a display or serial port. Leave it open; switch to terminal 2.</p></section>
+<section><h2><span>05</span>Read the launch flags</h2>
+<table>
+<tr><th><code>-M</code></th><td>Choose the machine, including CPU and memory layout.</td></tr>
+<tr><th><code>-nographic</code></th><td>No graphics window. Share the terminal between serial console and monitor.</td></tr>
+<tr><th><code>-kernel</code></th><td>Supply the program image. Despite the name, no OS is required.</td></tr>
+<tr><th><code>-S</code></th><td>Start stopped. Capital S matters.</td></tr>
+<tr><th><code>-gdb</code></th><td>Listen for GDB. Here the address is local to your Mac and the port is 1234.</td></tr>
+</table></section>
+<section><h2><span>06</span>Connect · terminal 2</h2>
+<p>First, at the shell prompt:</p>
+<pre data-copy><code>arm-none-eabi-gdb -q build/lab.elf</code></pre>
+<p>Then at <code>(gdb)</code>, not the shell:</p>
+<pre data-copy><code>target remote 127.0.0.1:1234
+monitor system_reset
+maintenance flush register-cache
+x/2wx 0x10000000
+info registers sp pc r0
+x/2i $pc</code></pre>
+<p>Stop here and compare with page 2 before stepping. The reset and register refresh are intentional; see page 3.</p></section>
+</div>
+<footer><strong>Three prompts</strong> Your shell starts programs. <code>(gdb)</code> controls execution. <code>(qemu)</code> controls the machine. The prompt itself is never part of a command.</footer>
+</article>
+<article id="p2">
+<header>QEMU / Cortex-M33 lab <div class="num">02 <span>/ 03</span></div></header>
+<h1>Read the stopped CPU</h1>
+<div class="keys">
+<div><code>SP · stack pointer</code><p>Address at the top of the current stack, not the value stored there.</p></div>
+<div><code>PC · program counter</code><p>While stopped, points to the instruction about to execute.</p></div>
+<div><code>r0 · register</code><p>A 32-bit value. Often holds the first argument or an integer result.</p></div>
+</div>
+<div class="grid">
+<section><h2><span>07</span>Check reset before stepping</h2>
+<p>In GDB, <code>x/2wx 0x10000000</code> reads two 32-bit words. For the unmodified A2 example:</p>
+<pre><code>0x10000000:  0x30002000  0x10000009
+             initial SP  reset vector</code></pre>
+<p>Expect SP = <code>0x30002000</code> and PC = <code>0x10000008</code>. Bit zero of the vector signals Thumb state. It is not part of the instruction address. If SP or PC is zero, see 15 before proceeding.</p></section>
+<section><h2><span>08</span>Step once, then compare</h2>
+<pre data-copy><code>x/i $pc
+stepi
+info registers r0 pc
+x/i $pc</code></pre>
+<p><code>x/i</code> reads an instruction without running it. <code>stepi</code> runs one. In A2, <code>movs r0, #7</code> sets r0 to 7, and PC moves two bytes to <code>0x1000000a</code>. Another step executes the branch back to itself. Unchanged PC can be a valid result.</p></section>
+<section><h2><span>09</span>Decode a memory command</h2>
+<p>Read <code>x/4bx $sp</code> as “examine four bytes in hexadecimal starting at SP.” Choose a mapped address containing data you expect to read.</p>
+<table>
+<tr><th><code>x/8bx 0x10000000</code></th><td>Eight individual bytes.</td></tr>
+<tr><th><code>x/2wx 0x10000000</code></th><td>Same bytes as two words.</td></tr>
+<tr><th><code>x/4i $pc</code></th><td>Decode four instructions, even if execution never reaches them.</td></tr>
+<tr><th><code>p/x $r0</code></th><td>Print the value in hex, without dereferencing it.</td></tr>
+</table>
+<p>Little-endian example: bytes <code>00 20 00 30</code> form the word <code>0x30002000</code>.</p></section>
+<section><h2><span>10</span>Control execution · GDB</h2>
+<table>
+<tr><th><code>si</code></th><td>Short for stepi. Enter a call.</td></tr>
+<tr><th><code>ni</code></th><td>Step over a call; waits for it to return.</td></tr>
+<tr><th><code>step</code></th><td>Advance by source line, possibly many instructions.</td></tr>
+<tr><th><code>continue</code></th><td>Resume until an event stops the CPU.</td></tr>
+<tr><th>Ctrl-C</th><td>Interrupt a running target in terminal 2.</td></tr>
+<tr><th><code>info registers</code></th><td>Inspect core registers.</td></tr>
+<tr><th><code>help x</code></th><td>Ask GDB for command syntax.</td></tr>
+</table></section>
+<section><h2><span>11</span>Stop before an instruction</h2>
+<p>Try this from reset, before reaching the park loop:</p>
+<pre data-copy><code>break *park
+info breakpoints
+continue</code></pre>
+<p>The star requests the exact instruction address. A breakpoint stops before execution. Use <code>delete 1</code> if the listed breakpoint number is 1. Continuing in the loop with no breakpoint will not return by itself.</p></section>
+<section><h2><span>12</span>Follow a C call · A4 onward</h2>
+<p>Once your ELF contains the C function, use <code>disassemble combine</code> to see its instructions. Stop with <code>break *combine</code> before the function changes any registers.</p>
+<pre data-copy><code>info registers r0 r1 lr sp pc
+x/i $pc
+bt</code></pre>
+<p>LR holds the return address at call entry. <code>bt</code> asks for a call stack; handwritten startup may lack the information needed for a complete trace.</p></section>
+</div>
+<footer><strong>Read, predict, step</strong> Write down the next instruction and the register you expect to change. Check with one step. A register value observed in GDB is evidence about the emulated board, not the physical Pico.</footer>
+</article><article id="p3">
+<header>QEMU / Cortex-M33 lab <div class="num">03 <span>/ 03</span></div></header>
+<h1>Reset, recover &amp; exit</h1>
+<div class="keys">
+<div><code>Pause</code><p>Stop at the current instruction. Keep registers and memory.</p></div>
+<div><code>Reset</code><p>Restart the machine’s reset path. Do not assume RAM is cleared.</p></div>
+<div><code>Relaunch</code><p>Start a new QEMU process to pick up a newly built image.</p></div>
+</div>
+<div class="grid">
+<section><h2><span>13</span>Terminal 1 shortcuts</h2>
+<p>With the lab’s <code>-nographic</code> command, hold Control and press A, release both, then press the second key. On a Mac use Control, not Command.</p>
+<table>
+<tr><th>Ctrl-A → h</th><td>Show QEMU’s shortcut help.</td></tr>
+<tr><th>Ctrl-A → c</th><td>Switch between the serial console and the QEMU monitor.</td></tr>
+<tr><th>Ctrl-A → x</th><td>Exit QEMU. This closes the GDB connection.</td></tr>
+</table></section>
+<section><h2><span>14</span>What is the monitor?</h2>
+<p>The monitor is QEMU’s own control console. It exists even when your program has no input or output. At <code>(qemu)</code>, use <code>info status</code> to check whether the VM is running or paused, <code>info registers</code> for CPU state, or <code>help</code> for a list.</p>
+<p>From GDB, prefix a monitor command with <code>monitor</code>. For example, <code>monitor info status</code> asks QEMU directly. While debugging, use GDB to resume and stop so it can track execution.</p></section>
+<section><h2><span>15</span>Correct vectors but zero PC?</h2>
+<p>With QEMU 11.2.0 and the AN505 raw image, we observed valid vector words but zero SP and PC at first attach. While stopped in GDB, run:</p>
+<pre data-copy><code>monitor system_reset
+maintenance flush register-cache
+info registers sp pc
+x/2wx 0x10000000</code></pre>
+<p>QEMU resets the board. GDB then discards its cached register values. Compare again; do not force PC by hand. If the words themselves are wrong, check the image and linker layout.</p></section>
+<section><h2><span>16</span>No connection or no output?</h2>
+<table>
+<tr><th>Blank screen</th><td>Normal under -S. Connect in terminal 2. A2 never prints.</td></tr>
+<tr><th>Refused</th><td>Check terminal 1 for an error. Verify both commands name the same port.</td></tr>
+<tr><th>Port busy</th><td>Exit your previous QEMU or choose another port in both commands.</td></tr>
+<tr><th>No symbols</th><td>Open the matching ELF in GDB, not the BIN. Assemble and compile with -g.</td></tr>
+<tr><th>Lockup</th><td>Restart paused. Check vectors and SP before stepping. The tiny image has no fault handlers.</td></tr>
+</table></section>
+<section><h2><span>17</span>Finish a session</h2>
+<p>If the target is running, press Ctrl-C in GDB first. Type <code>quit</code> and answer its confirmation prompt. If QEMU is still running, use Ctrl-A then x in terminal 1.</p>
+<p>Closing a debugger is not the same as stopping the machine. A detached target may resume. Check that the normal shell prompt has returned in both terminals.</p></section>
+<section><h2><span>18</span>See your latest edit</h2>
+<p>Rebuild the changed object, relink the ELF and regenerate the BIN. From A6 onward your Makefile handles those dependencies. Repeat 04 and 06 with both new files.</p>
+<p>If source and execution disagree, compare <code>arm-none-eabi-objdump -d build/lab.elf</code> in a shell with <code>x/2i $pc</code> in GDB at the same address. A stale BIN can execute old instructions under new source labels.</p></section>
+</div>
+<footer><strong>One useful habit</strong> Before restarting, capture the launch command, the two vector words, SP, PC and the last instruction you understood. That small trace is more useful than “nothing happened.”</footer>
+</article></main>
+<aside>Official documentation &nbsp; <a href="https://www.qemu.org/docs/master/system/arm/mps2.html">Arm boards</a> · <a href="https://www.qemu.org/docs/master/system/gdb.html">QEMU with GDB</a> · <a href="https://www.qemu.org/docs/master/system/mux-chardev.html">Terminal keys</a> · <a href="https://www.qemu.org/docs/master/system/monitor.html">Monitor</a> · <a href="https://sourceware.org/gdb/current/onlinedocs/gdb.html/Memory.html">Examining memory</a></aside>
+<script>
+
+const jump=document.querySelector('select');
+const printButton=document.querySelector('button');
+const pages=[...document.querySelectorAll('article')];
+const links=document.querySelectorAll('nav a');
+for(const page of pages){
+ const group=document.createElement('optgroup');
+ group.label=page.querySelector('h1').textContent;
+ for(const section of page.querySelectorAll('section')){
+   const h=section.querySelector('h2');
+   const number=h.firstElementChild.textContent;
+   section.id='topic-'+number;
+   section.tabIndex=-1;
+   group.append(new Option(number+'  '+h.lastChild.textContent,section.id));
+ }
+ jump.append(group);
+}
+jump.onchange=()=>{
+ if(!jump.value)return;
+ const target=document.getElementById(jump.value);
+ target.focus({preventScroll:true});
+ target.scrollIntoView({block:'start'});
+ jump.selectedIndex=0;
+};
+jump.hidden=printButton.hidden=false;
+printButton.onclick=()=>window.print();
+function syncNav(){
+ let current=0;
+ pages.forEach((p,i)=>{if(p.getBoundingClientRect().top<=window.innerHeight*.32)current=i});
+ links.forEach((a,i)=>i===current?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
+}
+window.addEventListener('scroll',syncNav,{passive:true});
+window.addEventListener('resize',syncNav);
+syncNav();
+for(const block of document.querySelectorAll('pre[data-copy]')){
+ const button=document.createElement('button');
+ button.className='copy';
+ button.textContent='Copy commands';
+ button.onclick=async()=>{
+   try{
+     await navigator.clipboard.writeText(block.textContent);
+     button.textContent='Copied';
+   }catch{
+     const range=document.createRange();
+     range.selectNodeContents(block);
+     getSelection().removeAllRanges();
+     getSelection().addRange(range);
+     button.textContent='Selected — copy manually';
+   }
+   setTimeout(()=>button.textContent='Copy commands',2200);
+ };
+ block.after(button);
+}
+</script>
+</body>
+</html>

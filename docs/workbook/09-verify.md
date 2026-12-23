@@ -2,6 +2,10 @@
 
 **Starting point.** Your Pico 2 Arm project builds a single `minios.uf2` from a C SDK application, a cooperative scheduler, a bounded USB reader and a Rust `no_std` static library. The CMake variable `RUST_TARGET` matches the compiler ABI. Rust recognizes `help`, `status`, `uptime` and `period N`. Valid periods are 100–2000 ms. Firmware accepts CR, LF or CRLF and emits one response line per nonempty command, with no prompt, echo or periodic output. Power-on defaults are 500 ms and a zero beat count.
 
+## Challenge · Reproduce the release
+
+Starting with a clean checkout, rebuild the firmware, run the native tests and collect the serial transcript below. Keep a separate verdict for each. If the checkout contains both projects, enter `minios/` after cloning or creating the worktree.
+
 ## Write down what you can prove
 
 Give yourself three separate verdicts. Native tests exercise the language and scheduling logic. Cross-compiling proves the target artifacts link. A live board verifies the physical path including USB, the clock and flash deployment. Keep their results separate in your notes.

@@ -32,7 +32,7 @@ Start each row with a fresh reader. Escapes denote actual byte values. `A×63` m
 
 | Input bytes | Events, excluding MORE |
 |---|---|
-| `he|lp\r|\n` | LINE with `help` once |
+| `he\|lp\r\|\n` | LINE with `help` once |
 | `\r\r\n` | Two empty lines |
 | `\x08ab\x7fc\n` | LINE with `ac` |
 | `A×63` then `\n` | LINE of length 63 |

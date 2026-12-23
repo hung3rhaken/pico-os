@@ -1,6 +1,25 @@
-# 00 · A computer you can question
+# 00 · From the reset vector to a shell
 
-**Starting point.** You know how to develop software. You can be entirely new to C, Rust and microcontrollers. The reference board is a Raspberry Pi Pico 2 or 2 W using the Arm Cortex-M33, one core, one USB data cable. The lessons use the Pico C SDK for startup, USB and time. No other hardware is necessary.
+**Starting point.** You write software but may never have watched a CPU start. Begin on a Mac or Linux machine. No hardware is needed for A0–A6. Later use a Pico 2 H (or Pico 2 W), one Arm core and a USB data cable.
+
+## Start with a machine that says nothing
+
+Your first running program will change a register and loop. That sounds less ambitious than Hello World. It lets us account for every byte before we depend on a console, clock or runtime. First build an object you cannot run. Then give it addresses, boot it in QEMU, and use GDB to observe the machine directly. Introduce C only after you know who calls it. Automate only the commands you can explain.
+
+| Stage | You own | Evidence |
+|---|---|---|
+| A0–A1 · Tools and bytes | One assembly file | A predicted byte changes in an object |
+| A2–A3 · Reset | Vector words, layout and reset code | SP, PC and a register trace in QEMU |
+| A4–A5 · C runtime | A call and memory initialization | Two objects, a return value and repaired RAM |
+| A6 · Automation | One Makefile | Changing one input schedules only necessary work |
+| 01–02 · Physical board | The foreground loop | A new build and elapsed time observed over USB |
+| 03–10 · Kernel | Policy, buffers and language boundaries | Repeatable tests and a live shell |
+
+Keep two sibling projects: `lab/` for experiments, `minios/` for the SDK firmware. Keep the workbook in `docs/` and your solutions outside it. The lab is a learning model, not firmware to flash. A desktop test is a third context: it runs natively on your computer, not on QEMU or the Pico.
+
+## How to read a lab
+
+A **worked example** is for typing and inspecting. A **challenge** states what must change, what must stay fixed and how to test it. Try it before reading the checkpoint. Expected values are predictions, never a record of what ran on your machine. Keep a small log: input → prediction → observation → explanation. If they differ, keep that row; it makes a useful debugging question.
 
 ## What you will build
 
@@ -33,7 +52,7 @@ PC terminal <──USB── SDK output ← C command handler ← numeric result
 
 The firmware is one linked program. C owns the device, time, scheduling and persistent state. Rust borrows one complete line, validates it and returns a decision. There are no independent executables or protected processes here. A kernel is the part that decides when work runs and owns shared services. Your first version is a **cooperative, run-to-completion scheduler**. A task runs a small step, returns, and keeps any state it needs for next time in a struct. There is no separate stack per task.
 
-## The route
+## The board route
 
 | Lesson | Build | Proof you keep |
 |---|---|---|
@@ -55,12 +74,17 @@ The firmware is one linked program. C owns the device, time, scheduling and pers
 4. Save a working commit after each gate. A later lesson assumes the **behavior** in its recap. Your private names and file choices can differ if you update the corresponding commands.
 5. For help, send one lesson, your relevant fragment and the first mismatch. Each lesson ends with a coaching prompt. Ask for the smallest discriminating experiment before asking for a fix.
 
-**No board yet?** Set up a native C compiler and Rust, then do the host parts of 03, 04 and 05. Use their specified contracts. Return to the device checks before integrating.
+**Still waiting for the board after A6?** Cross-build 01, then use a native C compiler for 03 challenge A and the host stream tests in 04. Do 05 with native Rust. Return to 01–02 for physical checks before integrating.
+
+## Challenge · Draw the two routes
+
+Draw one path from assembly source to a register observation and another from a terminal keypress to a command response. Mark the machine responsible for each step. Leave unknown steps as questions to revisit after A6 and 08.
 
 ## Checkpoint
 
+- [ ] Identify what you will inspect before a terminal exists and why the lab image is not Pico firmware.
 - [ ] Explain which machine runs the shell and which displays the characters.
 - [ ] Identify the owner of the beat count and the owner of the input buffer.
 - [ ] Predict what happens when one task waits indefinitely for a keypress on a single core.
 
-> **For a tutor** — I am designing the system above. Ask me to trace one request, including where execution could stall. Give me a question or a hint, without writing my implementation.
+> **For a tutor** — I am starting with a hand-built Cortex-M33 image before the Pico shell. Check which phase I am in. Ask me to trace one request, including where execution could stall. Give me a question or a hint, without writing my implementation.

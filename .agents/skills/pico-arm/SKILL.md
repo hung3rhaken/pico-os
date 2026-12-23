@@ -19,6 +19,12 @@ Check register width, read side effects, and write semantics before suggesting
 a probe or read-modify-write. Explain why volatile alone doesn't provide
 atomicity. Prefer actual disassembly; label illustrative sequences as such.
 
+For the AN505 raw binary lab (QEMU 11.2.0, -kernel and -S), valid vector
+words at 0x10000000 can coexist with zero SP and PC at attach. Before
+stepping, issue `monitor system_reset` then `maintenance flush register-cache`
+in GDB. Compare SP and PC with the two words, clearing the Thumb bit for
+the PC comparison. This is an emulator check, not a Pico boot procedure.
+
 ## Self-improvement
 
 After each use, follow the [project improvement rule](../../../AGENTS.md).

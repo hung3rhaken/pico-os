@@ -18,6 +18,13 @@ first uncertain transition rather than changing several settings together.
   a `.c` entry source and the `pico_enable_stdio_usb` and
   `pico_enable_stdio_uart` values matter more than the wizard labels. A UART
   example checkbox does not configure console stdio.
+- A generated CMake cache and Ninja build file show configuration, not a
+  completed build. Confirm a successful build and check the ELF and UF2.
+  If the link step says `CXX`, check the compile command for the entry file:
+  SDK C++ sources can select the C++ linker driver even when `main` is C.
+- To explain a generated Ninja build, trace one source in `compile_commands.json`
+  and check the target's `POST_BUILD` rule for the tools that produce the extra
+  outputs. Distinguish files CMake generates from files those commands produce.
 - For a silent board, distinguish bootloader visibility from application USB.
   Check which port appeared, whether the program waits for a connection, and
   whether output could have occurred before the terminal opened.

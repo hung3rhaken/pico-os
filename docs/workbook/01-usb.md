@@ -1,6 +1,19 @@
 # 01 · Make the board prove it is running your build
 
-**Starting point.** A Pico 2 or 2 W, Arm mode, USB data cable, macOS or Linux. No firmware is assumed. The goal is to send a recurring build identifier through the board's USB connector. Keep one core and the SDK startup code throughout this course.
+**Starting point.** A Pico 2 or 2 W, Arm mode, USB data cable, macOS or Linux. A0–A6 are complete. No board firmware is assumed. The goal is to send a recurring build identifier through the board's USB connector. Keep one core and the SDK startup code throughout this course.
+
+## A deliberate change of ownership
+
+Stop using the lab linker script here. The real RP2350 starts in its built-in boot ROM, which recognizes board-specific image metadata. SDK startup prepares the C environment before calling `main`. You already know how to inspect a reset path; now borrow one designed for this hardware. USB console support replaces GDB as our everyday observation tool, not as the entry point.
+
+| In your lab | In the board build |
+|---|---|
+| Hand-written startup and memory ranges | SDK startup and RP2350 linker script |
+| Your Makefile records commands | CMake describes targets and generates Ninja rules; Ninja runs them |
+| ELF for symbols and flat binary for QEMU | ELF for inspection and UF2 for BOOTSEL |
+| Registers seen in GDB | A message observed on the host serial port |
+
+**Already have the wizard project?** Keep it. Skip creation, open `minios/` and start at step 3. From here on, “project root” means the directory containing the firmware CMakeLists.txt, not `lab/` or the parent checkout. If using a worktree later, enter its `minios/` subdirectory before building.
 
 ## Know which machine does what
 
@@ -32,11 +45,17 @@ pico_add_extra_outputs(minios)
 The SDK import precedes `project(...)`. Then `pico_sdk_init()` sets up libraries before your targets use them. The ELF is the linked executable with information for inspection. UF2 packages it for the board's bootloader. If you have configured the command-line environment, these are equivalent build steps in a separate folder. Use `pico2` for the plain board and `pico2_w` for wireless.
 
 ```sh
-cmake -S . -B build-arm -G Ninja -DPICO_BOARD=pico2_w -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+cmake -S . -B build-arm -G Ninja -DPICO_BOARD=pico2 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 cmake --build build-arm
 ```
 
 Keep the same build folder for later steps. If using the extension's folder, substitute that path for `build-arm` throughout. A new board or toolchain deserves a fresh build directory.
+
+## Challenge · Account for one build
+
+Find your C file in `build/compile_commands.json`. Identify the compiler, CPU flag and output object. Find `<main>:` in `build/minios.dis` and follow a call into SDK code. Inspect `build/minios.elf.map` to see where one linked function came from. Record one tool that runs on the host and one function that runs on the target. For another build directory substitute its name.
+
+The generated `pico/config_autogen.h` brings board definitions into preprocessing; edit the board selection, not that header. The `.dis` file is a text listing, not additional flash contents. A C++ link driver can appear because the SDK includes C++ support even if your own source compiled as C. A large ELF can contain debug information absent from the device image.
 
 ## Read your first few lines of C
 
@@ -57,7 +76,7 @@ A header such as `<stdio.h>` tells the compiler how a function is called. The li
 
 ## Challenge · A signal you can recognize
 
-In the generated C file, locate `int main(void)`. The SDK reaches it after startup. Include `<stdio.h>` and `"pico/stdlib.h"`. Initialize standard I/O once. Arrange for one short line containing a version token and a changing count to be sent roughly once per second forever.
+In the generated C file, locate the definition of `main` (the wizard may write `int main()` rather than `int main(void)`). The SDK reaches it after startup. Include `<stdio.h>` and `"pico/stdlib.h"`. Initialize standard I/O once. Arrange for one short line containing a version token and a changing count to be sent roughly once per second forever.
 
 ```c
 stdio_init_all();                 // once, before the loop

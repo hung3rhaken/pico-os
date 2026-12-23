@@ -2,6 +2,10 @@
 
 **Starting point.** Your single-core Pico 2 or 2 W runs C firmware called `minios`. The Pico SDK initializes the hardware. Your `main` calls `stdio_init_all()` once. USB stdio is on, UART stdio is off, and you can rebuild, flash a UF2 and reconnect to the serial terminal. So far you print a version every second using `sleep_ms`. Replace that loop in this lesson.
 
+## From a parked CPU to a useful loop
+
+In A3 the backward branch deliberately did nothing. In 01 the loop spent most of its time asleep. Now each pass asks two independent questions: is work due, and is a byte available? The foreground is the code running normally between interrupts. It must return to both questions even when the answer to one is no.
+
 ## Two meanings of waiting
 
 A server framework usually arranges for another request to run while one waits. Here the foreground control flow is yours. If it gets stuck in a blocking read, no other foreground code gets a turn. USB hardware and SDK interrupts may still be active. A working serial connection alone tells you very little about your application's progress.
