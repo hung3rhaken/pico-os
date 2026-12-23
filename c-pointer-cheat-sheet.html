@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C pointers · A one-page cheat sheet</title>
+<style>
+:root{--ink:#172e3b;--green:#00695e;--rust:#ac411b;--muted:#465e69;--line:#cbd9d7;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#e8eeed;font:16px/1.45 system-ui,sans-serif}
+main{width:min(1020px,100%);margin:28px auto;background:#fff;padding:clamp(20px,4vw,48px);box-shadow:0 6px 36px #152b3210;border-top:6px solid var(--green)}
+header,.trace,.values,.keys,.handle,h2{display:flex;align-items:center}
+header,.trace{justify-content:space-between;gap:12px}
+h1,h2,p,pre{margin:0}
+h1{font-size:clamp(34px,5vw,51px);line-height:1.13;letter-spacing:-.05em}
+.label,h2 span,button,code,pre{font-family:var(--mono)}
+.label,h2 span{color:var(--green);font-weight:bold;font-size:.79em;letter-spacing:.1em;text-transform:uppercase}
+.label{margin-bottom:5px}
+button{color:var(--green);border:1px solid #aac5bf;background:#fff;border-radius:6px;font-size:.85em;padding:9px 13px;cursor:pointer;font-weight:bold}
+button:hover{background:#e0f5ee}
+button:focus-visible{outline:3px solid #e48948;outline-offset:3px}
+code{font-size:.96em;font-weight:600;white-space:nowrap}
+.keys{align-items:stretch;background:var(--ink);color:#fff;border-radius:10px;padding:20px 0;margin:22px 0 14px}
+.keys div{flex:1;padding:0 20px}
+.keys div+div{border-left:1px solid #50636d}
+.keys code{display:block;color:#9bead7;font-size:1.25em;margin-bottom:4px}
+.keys b{color:#ffb48e}
+.keys p,.trace{font-size:.925em}
+.trace{flex-wrap:wrap;padding:6px 0 14px}
+.handle,.values{gap:9px;flex-wrap:wrap}
+.handle button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+.values{gap:16px}
+.values code{color:var(--green)}
+#effect{flex-basis:100%;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 34px;margin-top:8px}
+section{border-top:1.5px solid var(--line);padding-top:13px;break-inside:avoid}
+h2{gap:12px;font-size:1.22em;letter-spacing:-.025em;margin-bottom:10px}
+h2 span{font-size:.67em}
+pre{background:#f1f5f5;border-radius:6px;padding:12px 14px;line-height:1.48;font-size:.91em;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:600}
+pre i{color:var(--muted);font-style:normal;font-weight:400}
+pre b,section p code,td code{color:var(--green)}
+section p{font-size:.94em;margin-top:9px}
+em{color:var(--rust);font-style:normal;font-weight:650}
+table{width:100%;border-collapse:collapse;font-size:.92em}
+td{padding:6px 0;vertical-align:top}
+td:first-child{padding-right:14px;width:1%}
+tr+tr td{border-top:1px solid #e3ebe9}
+footer{border-left:4px solid var(--rust);background:#fff5ee;padding:13px 17px;margin-top:24px;font-size:.91em}
+.printonly,.trace[hidden]{display:none}
+.trace[hidden]+.printonly{display:block;margin-bottom:16px}
+@media screen and (max-width:820px){
+.grid{grid-template-columns:1fr}
+main{margin:0 auto}
+.keys{flex-direction:column;padding:4px 16px}
+.keys div{padding:10px 0;display:grid;grid-template-columns:8em 1fr;align-items:center}
+.keys div+div{border-left:0;border-top:1px solid #50636d}
+.keys code{font-size:1.07em;margin:0}
+}
+@media screen and (max-width:480px){
+body{font-size:15px}main{padding:17px}
+pre{font-size:.85em;padding:10px}p code{white-space:normal;overflow-wrap:anywhere}
+.handle button{padding:9px}
+td:first-child{padding-right:8px}td{overflow-wrap:anywhere}td+td code{white-space:normal}
+header button{padding:8px}
+}
+@media screen and (max-width:360px){td{display:block}td:first-child{width:auto;padding-bottom:0}td+td{padding-top:1px}tr+tr td+td{border-top:0}}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:white;font:10pt/1.33 Arial,sans-serif}
+main{margin:0;padding:0;border:0;box-shadow:none}
+h1{font-size:29pt}
+.keys{margin:13px 0 10px;padding:13px 0}
+.keys div{padding:0 13px}
+button,.trace{display:none}
+.printonly{display:block;font-size:.95em;margin-bottom:16px}
+.grid{gap:17px 22px}
+section{padding-top:9px}h2{margin-bottom:7px}
+pre{padding:9px 10px;font-size:9pt;line-height:1.35}
+section p{margin-top:7px}
+td{padding:5px 0}
+footer{margin-top:15px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><div class="label">C programming / Quick reference</div><h1>C pointers</h1></div>
+<button type="button" hidden id="print" onclick="window.print()">Print / PDF</button>
+</header>
+<div class="keys">
+<div><code>int <b>*</b>p = &amp;x;</code><p>Declare a pointer. Initialize <strong>p</strong> with the address of x.</p></div>
+<div><code><b>&amp;</b>x</code><p>Get the address of x. This is the value stored in p.</p></div>
+<div><code><b>*</b>p</code><p>Follow p to x. You can read or write x through this expression.</p></div>
+</div>
+<div class="trace" hidden>
+<div class="handle" role="group" aria-label="Select a step in the example">
+<button type="button" aria-pressed="true">int x = 42;</button>
+<button type="button" aria-pressed="false">int *p = &amp;x;</button>
+<button type="button" aria-pressed="false">*p = 21;</button>
+</div>
+<div class="values" aria-live="polite" aria-atomic="true"><code>x = 42</code><code>p —</code><code>*p —</code></div>
+<p id="effect">Choose a statement to see the values after that step. So far, only x exists.</p>
+</div>
+<p class="printonly">Given <code>int x = 42;</code> and <code>int *p = &amp;x;</code>, writing <code>*p = 21;</code> changes <code>x</code> to 21. The address in <code>p</code> stays the same.</p>
+<div class="grid">
+<section>
+<h2><span>01</span>Read a declaration</h2>
+<pre>int x = 42;
+int *p = &amp;x;     <i>// p points to x</i>
+int **pp = &amp;p;   <i>// pp points to p</i></pre>
+<p><code>int* p</code> and <code>int *p</code> mean the same thing. In <code>int *a, b;</code> only <code>a</code> is a pointer. Use one declaration per line for clarity.</p>
+<p>Each <code>*</code> in <code>**pp</code> follows one pointer. Here <code>**pp</code>, <code>*p</code> and <code>x</code> refer to the same integer.</p>
+</section>
+<section>
+<h2><span>02</span>Pass a pointer to a function</h2>
+<pre>void halve(int *value) {
+    *value /= 2;
+}
+
+<i>// In main</i>
+int x = 42;
+halve(&amp;x);      <i>// x becomes 21</i></pre>
+<p>Think of the parameter as a local variable initialized by the caller, like <code>int *value = &amp;x;</code>. C copies the address. Writing through it changes the original integer.</p>
+</section>
+<section>
+<h2><span>03</span>Access a struct member</h2>
+<pre>void disconnect_client(Client *client) {
+    client<b>-&gt;</b>is_connected = false;
+}</pre>
+<table aria-label="Struct member access">
+<tr><td><code>c.is_connected</code></td><td>Use <code>.</code> when <code>c</code> is a <code>Client</code>.</td></tr>
+<tr><td><code>client-&gt;is_connected</code></td><td>Use <code>-&gt;</code> with a <code>Client *</code>.</td></tr>
+<tr><td><code>(*client).is_connected</code></td><td>Same as the line above.</td></tr>
+</table>
+<p>Call <code>disconnect_client(&amp;c);</code> for a local <code>Client c</code>. The arrow already dereferences the pointer.</p>
+</section>
+<section>
+<h2><span>04</span>Read arrays and strings</h2>
+<pre>char text[10] = "Hello";
+char *p = text;  <i>// same as &amp;text[0]</i></pre>
+<table aria-label="String expressions">
+<tr><td><code>printf("%s", p);</code></td><td>Prints Hello, stopping at <code>'\0'</code>.</td></tr>
+<tr><td><code>printf("%c", *p);</code></td><td>Prints H, the first character.</td></tr>
+<tr><td><code>p[1]</code> or <code>*(p + 1)</code></td><td>Both give <code>'e'</code>.</td></tr>
+<tr><td><code>strlen(p)</code></td><td>5 bytes before the terminator.</td></tr>
+<tr><td><code>sizeof text</code></td><td>10 bytes of array storage.</td></tr>
+<tr><td><code>sizeof p</code></td><td>Size of the pointer itself.</td></tr>
+</table>
+</section>
+<section>
+<h2><span>05</span>Move or change a value</h2>
+<p>Assume <code>int *p</code> points into a writable array.</p>
+<table aria-label="Pointer arithmetic">
+<tr><td><code>p++</code></td><td>Advance p by one element.</td></tr>
+<tr><td><code>(*p)++</code></td><td>Increment the integer at p.</td></tr>
+<tr><td><code>int n = *p++;</code></td><td>Read the current integer into n and advance p. This parses as <code>*(p++)</code>.</td></tr>
+</table>
+</section>
+<section>
+<h2><span>06</span>How const works</h2>
+<pre>const int *p = &amp;x;  <i>// read-only via p</i>
+int *const q = &amp;x;  <i>// fixed address</i></pre>
+<p>With <code>p</code>, you can change where it points. With <code>q</code>, you can change the integer it points to.</p>
+<p>For a string literal, use <code>const char *s = "Hi";</code>.<br>For a writable copy, use <code>char s[] = "Hi";</code>.</p>
+</section>
+</div>
+<footer><em>Before dereferencing</em> &nbsp;Check that the pointer refers to a live object within bounds. A pointer can be one past an array’s end, but you cannot dereference it there. Never dereference <code>NULL</code> or a pointer to freed storage.</footer>
+</main>
+<script>
+document.querySelector('#print').hidden = false;
+document.querySelector('.trace').hidden = false;
+const steps = [
+  ['x = 42','p —','*p —','Choose a statement to see the values after that step. So far, only x exists.'],
+  ['x = 42','p = &x','*p = 42','The star declares p as a pointer. The initializer stores the address of x in p.'],
+  ['x = 21','p = &x','*p = 21','The star now dereferences p. Writing through p changes x while p keeps the same address.']
+];
+const buttons = document.querySelectorAll('.handle button');
+buttons.forEach((button,i)=>button.addEventListener('click',()=>{
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  document.querySelectorAll('.values code').forEach((el,j)=>el.textContent=steps[i][j]);
+  document.querySelector('#effect').textContent=steps[i][3];
+}));
+</script>
+</body>
+</html>

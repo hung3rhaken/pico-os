@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C core language reference · C17 with C23 notes</title>
+<style>
+:root{--ink:#172e3b;--green:#00695e;--rust:#a43f1b;--muted:#465e69;--line:#cbd9d7;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#e8eeed;font:16px/1.44 system-ui,sans-serif}
+article,nav,aside{width:min(1040px,100%);margin:auto}
+nav,header,nav div,h2,.keys{display:flex;align-items:center}
+nav,header{justify-content:space-between}
+nav{position:sticky;top:0;z-index:2;background:#e8eeed;gap:12px;padding:12px 0}
+nav div{gap:8px}
+a{color:var(--green);text-underline-offset:.2em}
+nav a,button,select{font:bold .9rem var(--mono);color:var(--green);padding:10px 12px;border:1px solid #aac5bf;border-radius:6px;cursor:pointer;background:white;text-decoration:none}
+button{color:white;background:var(--green);border-color:var(--green)}
+nav a:hover,select:hover{background:#e0f5ee}
+button:hover{background:var(--ink)}
+:focus-visible{outline:3px solid #dc7f49;outline-offset:3px}
+nav a[aria-current]{background:var(--ink);color:white;border-color:var(--ink)}
+article{background:white;border-top:6px solid var(--green);box-shadow:0 6px 36px #152b3210;padding:clamp(22px,4vw,48px);margin-bottom:26px}
+article,section{scroll-margin-top:78px}
+h1,h2,p,pre{margin:0}
+header,.num,h2 span,pre,code{font-family:var(--mono)}
+header,.num,h2 span{color:var(--green);font-weight:bold;text-transform:uppercase;letter-spacing:.085em}
+header{font-size:.84em}
+.num span{color:var(--muted)}
+h1{font-size:clamp(30px,5vw,47px);line-height:1.13;letter-spacing:-.05em;margin-top:6px}
+.keys{align-items:stretch;background:var(--ink);color:#fff;border-radius:10px;padding:19px 0;margin:20px 0 24px}
+.keys>div{flex:1;padding:0 20px}
+.keys>div+div{border-left:1px solid #50636d}
+.keys>div>code{display:block;color:#9bead7;font-size:1.1em;margin-bottom:4px}
+.keys p{font-size:.92em}
+.keys p code{color:#ffb48e}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 34px}
+section{border-top:1.5px solid var(--line);padding-top:13px;break-inside:avoid}
+h2{gap:10px;font-size:1.21em;letter-spacing:-.022em}
+h2 span{font-size:.7em}
+section>*+*{margin-top:9px}
+code{font-size:.96em;font-weight:600;white-space:nowrap}
+pre{background:#f1f5f5;border-radius:6px;padding:11px 13px;font-size:.9em;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+pre code{font:inherit;white-space:inherit;font-weight:600}
+pre i{color:var(--muted);font-style:normal;font-weight:400}
+section p{font-size:.94em}
+section p code,table code{color:var(--green)}
+table{font-size:.91em;border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:5px 0;vertical-align:top}
+th{width:1%;padding-right:13px}
+th code{white-space:pre}
+tr+tr>*{border-top:1px solid #e3ebe9}
+footer{border-left:4px solid var(--rust);background:#fff5ee;padding:12px 16px;margin-top:22px;font-size:.9em}
+footer strong{color:var(--rust);margin-right:.5em}
+aside{padding:0 10px 24px;color:var(--muted);font-size:.86em;text-align:center}
+@media screen and (max-width:1070px){nav{padding:10px}}
+@media screen and (max-width:870px){
+.grid{grid-template-columns:1fr}
+.keys{flex-direction:column;padding:2px 15px}
+.keys>div{display:grid;align-items:center;grid-template-columns:12em 1fr;padding:12px 0}
+.keys>div+div{border:0;border-top:1px solid #50636d}
+.keys>div>code{margin:0;font-size:1em}
+nav a,button,select{padding:9px 7px;font-size:.8rem}select{max-width:180px}
+}
+@media screen and (max-width:680px){
+nav{flex-wrap:wrap;gap:7px}nav div{flex:1 1 100%;gap:6px}nav a{text-align:center;flex:1;padding:8px 0}select{flex:1;min-width:0;max-width:none}
+article,section{scroll-margin-top:105px}article{padding:18px;margin-bottom:12px}
+body{font-size:15px}.keys>div{display:block}.keys>div>code{margin-bottom:2px}
+header{font-size:.73em;letter-spacing:.04em}
+pre{font-size:.86em;padding:10px}
+td code,p code,footer code{white-space:normal;overflow-wrap:anywhere}
+th{padding-right:9px}
+}
+@media screen and (max-width:370px){
+th,td{display:block;width:auto}th{padding-bottom:0}td{padding-top:2px}tr+tr>td{border-top:0}
+}
+@page{size:A4 portrait;margin:11mm 12mm}
+@media print{
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:white;font:9.6pt/1.29 Arial,sans-serif}
+nav,aside{display:none}
+article{width:auto;margin:0;padding:0;border:0;box-shadow:none}
+article+article{break-before:page}
+h1{font-size:24pt;margin-top:3px}
+.keys{margin:11px 0 13px;padding:11px 0}
+.keys>div{padding:0 12px}
+.keys>div>code{margin-bottom:2px}
+.grid{gap:14px 22px}
+section{padding-top:7px}
+section>*+*{margin-top:6px}
+h2{font-size:12pt}
+pre{font-size:8.8pt;line-height:1.32;padding:8px 9px}
+th,td{padding:3px 0}
+th{padding-right:10px}
+footer{padding:9px 12px;margin-top:13px}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Reference pages">
+<div><a href="#p1">01 Types</a><a href="#p2">02 Data</a><a href="#p3">03 Files</a></div>
+<div><select hidden aria-label="Jump to a topic"><option value="">Jump to a topic…</option></select><button hidden type="button">Print / PDF</button></div>
+</nav>
+<main>
+<article id="p1">
+<header><div class="label">C17 &nbsp; / &nbsp; Core language reference</div><div class="num">01 <span>/ 03</span></div></header>
+<h1>Types &amp; expressions</h1>
+<div class="keys"><div><code>7 / 2</code><p>Both operands are integers. The result is <code>3</code>.</p></div><div><code>(double)(7 / 2)</code><p>The division happens first. The result is <code>3.0</code>.</p></div><div><code>(double)7 / 2</code><p>Division uses floating point. The result is <code>3.5</code>.</p></div></div>
+<div class="grid"><section><h2><span>01</span>Choose a type</h2><table><tbody><tr><th scope="row"><code>char</code></th><td>One C byte. Plain <code>char</code> may be signed or unsigned. See <code>CHAR_BIT</code> in <code>&lt;limits.h&gt;</code>.</td></tr><tr><th scope="row"><code>short, int</code></th><td>At least 16 bits each. Use <code>int</code> for ordinary integer arithmetic.</td></tr><tr><th scope="row"><code>long, long long</code></th><td>At least 32 and 64 bits respectively. Even on 64-bit targets, <code>long</code> can be 32 bits.</td></tr><tr><th scope="row"><code>uint32_t</code></th><td>Exactly 32 unsigned bits where available. See also <code>int64_t</code> in <code>&lt;stdint.h&gt;</code>.</td></tr><tr><th scope="row"><code>size_t</code></th><td>Unsigned result type of <code>sizeof</code>. Include <code>&lt;stddef.h&gt;</code> to name it.</td></tr><tr><th scope="row"><code>float, double</code></th><td>Also <code>long double</code>. Limits and precision are in <code>&lt;float.h&gt;</code>.</td></tr><tr><th scope="row"><code>bool</code></th><td>Include <code>&lt;stdbool.h&gt;</code> in C17 for <code>bool</code>, <code>true</code> and <code>false</code>.</td></tr></tbody></table></section><section><h2><span>02</span>Literals &amp; constants</h2><table><tbody><tr><th scope="row"><code>42  052  0x2A</code></th><td>Decimal, octal and hexadecimal for 42. A leading zero selects octal.</td></tr><tr><th scope="row"><code>42U  42L  42ULL</code></th><td>Unsigned int, long, unsigned long long.</td></tr><tr><th scope="row"><code>1.5f  1.5  1.5L</code></th><td>Float, double, long double. <code>1e3</code> is a double.</td></tr><tr><th scope="row"><code>'A'  "A"</code></th><td>An ordinary character constant has type <code>int</code>. The string occupies two bytes.</td></tr></tbody></table><pre><code>enum { CAPACITY = 64 };
+const int limit = 64;
+_Static_assert(CAPACITY &gt; 0, "empty");</code></pre><p>An enum constant works in a <code>case</code> label or a fixed array bound. A <code>const int</code> object alone does not qualify as an integer constant expression in C17.</p></section><section><h2><span>03</span>Conversions &amp; overflow</h2><pre><code>int a = -7 / 2;      <i>// -3</i>
+int b = -7 % 2;      <i>// -1</i>
+int c = (int)3.9;    <i>// 3</i>
+int d = -1 &lt; 1U;     <i>// 0 (false)</i></code></pre><p>Integer division truncates toward zero. A nonzero remainder has the dividend’s sign.</p><p>Small integers promote to <code>int</code> if they fit, otherwise to <code>unsigned int</code>. Here <code>-1</code> converts to <code>UINT_MAX</code> before comparison.</p><p>Unsigned arithmetic wraps. Signed overflow and integer division by zero have undefined behavior.</p></section><section><h2><span>04</span>Conditions &amp; evaluation</h2><pre><code>if (n != 0 &amp;&amp; total / n &gt; 2) { /*…*/ }
+int max = a &gt; b ? a : b;
+int valid = 0 &lt;= i &amp;&amp; i &lt; count;</code></pre><p>Zero is false. Comparisons, <code>!</code>, <code>&amp;&amp;</code> and <code>||</code> yield <code>int</code> 0 or 1. Logical operators short-circuit. Only the selected arm of <code>?:</code> runs.</p><p>Assignment is an expression. <code>if (x = 3)</code> sets x and takes the branch. Use <code>==</code> to compare.</p><p>Function arguments have no guaranteed evaluation order. <code>f(i++, i++)</code> has undefined behavior in C17.</p></section><section><h2><span>05</span>Bit flags</h2><pre><code>unsigned flags = 0;
+const unsigned READ = 1U &lt;&lt; 0;
+flags |= READ;       <i>// set</i>
+flags &amp;= ~READ;      <i>// clear</i>
+flags ^= READ;       <i>// toggle</i>
+int on = (flags &amp; READ) != 0;</code></pre><p>Use unsigned operands for masks. The shift count must be nonnegative and smaller than the width of the promoted left operand.</p></section><section><h2><span>06</span>Precedence, high to low</h2><pre><code>()  []  .  i++  i--      <i>// postfix</i>
+++i  --i  !  ~  +  -  sizeof  (type)
+* / %   →   + -   →   &lt;&lt; &gt;&gt;
+&lt; &lt;= &gt; &gt;=   →   == !=
+&amp;   →   ^   →   |   →   &amp;&amp;   →   ||
+?:   →   = += -= …   →   ,</code></pre><p>Read top to bottom. Each arrow drops one level. Assignment and <code>?:</code> group right to left. Equality binds more tightly than bitwise AND, so keep the parentheses in the flag test.</p></section></div>
+<footer><strong>C23</strong> You can write <code>0b1010</code> for ten, <code>1'000</code> for a thousand and <code>constexpr int limit = 64;</code> for a named constant. The language now supplies <code>bool</code>, <code>true</code> and <code>false</code> directly.</footer>
+</article>
+<article id="p2">
+<header><div class="label">C17 &nbsp; / &nbsp; Core language reference</div><div class="num">02 <span>/ 03</span></div></header>
+<h1>Data &amp; control flow</h1>
+<div class="keys"><div><code>int n;</code><p>An ordinary local has no default value. Assign before use.</p></div><div><code>static int n;</code><p>Starts at zero and retains its value across calls.</p></div><div><code>int a[4] = {7};</code><p>The omitted elements are zero. The array holds <code>7, 0, 0, 0</code>.</p></div></div>
+<div class="grid"><section><h2><span>07</span>Arrays &amp; indexing</h2><pre><code>int a[] = {4, 8, 15};
+size_t count = sizeof a / sizeof a[0];
+int bins[6] = {[2] = 9, [5] = 1};
+int m[2][3] = {{1, 2, 3}, {4, 5, 6}};
+int last = m[1][2];  <i>// 6</i></code></pre><p>An initializer can set the length. <code>[2] = 9</code> picks index 2. Multidimensional arrays use row-major order. Support for variable-length arrays is optional in C17.</p><p>The count formula needs an actual array. It fails on an array parameter. C has no bounds checks or whole-array assignment.</p></section><section><h2><span>08</span>Characters &amp; strings</h2><pre><code>char word[] = "Hi";       <i>// 3 bytes</i>
+char label[8] = "Hi";     <i>// 8 bytes</i>
+char pair[2] = "Hi";      <i>// no '\0'</i>
+char text[] = "A" "B";    <i>// "AB"</i></code></pre><p><code>sizeof label</code> gives 8. <code>strlen(label)</code> gives 2. Calling <code>strlen(pair)</code> has undefined behavior.</p><p>For content equality use <code>strcmp(a, b) == 0</code>. Both functions are in <code>&lt;string.h&gt;</code>.</p><p>Escapes include <code>\n</code>, <code>\t</code>, <code>\\</code>, <code>\"</code> and <code>\0</code>. For a known decimal digit, <code>ch - '0'</code> yields its numeric value.</p></section><section><h2><span>09</span>Structs &amp; value copies</h2><pre><code>typedef struct Point {
+    int x, y;
+} Point;
+Point a = {.y = 7};   <i>// x is zero</i>
+Point b = a;          <i>// copy</i>
+b.x = 2;
+a = (Point){3, 4};    <i>// compound literal</i></code></pre><p><code>typedef</code> aliases <code>struct Point</code> as <code>Point</code>. Assignment, parameter passing and return all copy structs by value.</p><p>Compare fields explicitly. Structs lack <code>==</code>, and raw bytes can include padding.</p></section><section><h2><span>10</span>Enums &amp; unions</h2><pre><code>enum Mode { IDLE, RUN = 4, STOP };
+enum Mode mode = RUN;  <i>// STOP is 5</i>
+
+union Number { int whole; double real; };
+union Number n = {.real = 1.5};
+double value = n.real;</code></pre><p>In C17, enumerators are unscoped <code>int</code> constants. Implicit values start at zero or add one to the preceding value.</p><p>Members share storage. Store a separate enum alongside the union to track which member to read.</p></section><section><h2><span>11</span>Branches &amp; fallthrough</h2><pre><code>switch (status) {
+case 200:
+case 204:
+    ok = 1;
+    break;
+default: ok = 0;
+}</code></pre><p><code>switch</code> takes an integer or enum. Case labels need distinct integer constant expressions. Fallthrough is automatic.</p><p>In C17, wrap a declaration after a label in a block, as in <code>case 1: { int x = 0; … }</code>.</p></section><section><h2><span>12</span>Loops &amp; jumps</h2><pre><code>for (size_t i = 0; i &lt; count; ++i) {
+    if (a[i] == 0) continue;
+    sum += a[i];
+}
+while (ready) { /* … */ }
+do { /* … */ } while (retry);</code></pre><p><code>for (;;)</code> loops indefinitely. In a <code>for</code>, <code>continue</code> runs the update before the next test.</p><p><code>break</code> exits the nearest loop or switch. <code>continue</code> targets the nearest loop. <code>goto done;</code> jumps to a <code>done:</code> label within the same function.</p></section></div>
+<footer><strong>Unsigned countdown</strong> With <code>size_t</code>, the test <code>i &gt;= 0</code> is always true. Use <code>for (size_t i = count; i &gt; 0; --i)</code> and access <code>a[i - 1]</code> inside the loop. This also handles an empty range.</footer>
+</article>
+<article id="p3">
+<header><div class="label">C17 &nbsp; / &nbsp; Core language reference</div><div class="num">03 <span>/ 03</span></div></header>
+<h1>Functions &amp; source files</h1>
+<div class="keys"><div><code>int next(void);</code><p>A prototype gives the return type and parameters.</p></div><div><code>int next(void) {…}</code><p>A definition supplies the function body.</p></div><div><code>int id = next();</code><p>Call the function inside a block and store its result.</p></div></div>
+<div class="grid"><section><h2><span>13</span>Functions &amp; entry point</h2><pre><code>int halve(int);    <i>// prototype</i>
+int main(void) {
+    int x = halve(42);
+    return x == 21 ? 0 : 1;
+}
+int halve(int x) { return x / 2; }</code></pre><p>Declare functions before use. No overloading or default arguments. Reaching the end of <code>main</code> returns zero.</p><p><code>void</code> return means no result. In C17, <code>int f();</code> leaves parameters unspecified. Write <code>int f(void);</code> for no arguments.</p></section><section><h2><span>14</span>Scope, linkage &amp; lifetime</h2><pre><code>static int total;      <i>// file scope</i>
+int next(void) {
+    static int calls;  <i>// persists</i>
+    total += 1;
+    return ++calls;
+}</code></pre><p>Scope controls visibility. A local <code>static</code> is visible in its block and lives for the entire program.</p><p>At file scope, <code>static</code> limits a name to its translation unit (internal linkage). <code>_Thread_local</code> gives each thread its own instance.</p></section><section><h2><span>15</span>Share declarations</h2><pre><code><i>// stats.h</i>
+#ifndef APP_STATS_H
+#define APP_STATS_H
+extern int total;
+int next(void);
+#endif
+<i>// stats.c</i>
+#include "stats.h"
+int total = 0;
+int next(void) { return ++total; }</code></pre><p>A header guard prevents repeat inclusion per translation unit. <code>extern</code> declares the shared variable. Define it once in a source file.</p></section><section><h2><span>16</span>Preprocessor</h2><pre><code>#include &lt;limits.h&gt;
+#define LIMIT 64
+#define DOUBLE(x) ((x) + (x))
+#if defined(DEBUG) &amp;&amp; DEBUG
+    <i>// debug-only source</i>
+#else
+    <i>// fallback</i>
+#endif</code></pre><p>Macros substitute tokens before type checking. Parenthesize parameters and the whole expression. <code>DOUBLE(i++)</code> updates i twice without sequencing. Prefer a <code>static inline</code> function for calculations.</p></section><section><h2><span>17</span>Standard headers at a glance</h2><table><tbody><tr><th scope="row"><code>&lt;stdbool.h&gt;</code></th><td><code>bool</code>, <code>true</code>, <code>false</code> in C17</td></tr><tr><th scope="row"><code>&lt;stddef.h&gt;</code></th><td><code>size_t</code>, <code>offsetof</code></td></tr><tr><th scope="row"><code>&lt;stdint.h&gt;</code></th><td>Integer widths and limits such as <code>UINT32_MAX</code> where available</td></tr><tr><th scope="row"><code>&lt;stdio.h&gt;</code></th><td><code>printf</code>, <code>puts</code>, file I/O</td></tr><tr><th scope="row"><code>&lt;string.h&gt;</code></th><td><code>strlen</code>, <code>strcmp</code>, byte operations</td></tr><tr><th scope="row"><code>&lt;stdlib.h&gt;</code></th><td><code>EXIT_SUCCESS</code>, <code>EXIT_FAILURE</code>, conversions and sorting</td></tr><tr><th scope="row"><code>&lt;assert.h&gt;</code></th><td><code>assert(expr)</code> checks at runtime unless <code>NDEBUG</code> was defined before inclusion.</td></tr></tbody></table></section><section><h2><span>18</span>Build &amp; inspect</h2><pre><code>cc -std=c17 -Wall -Wextra -Wpedantic \
+   main.c stats.c -o app</code></pre><p>With GCC or Clang, each <code>.c</code> file plus included content becomes a translation unit. The linker resolves shared names across object files.</p><table><tbody><tr><th scope="row"><code>-E</code></th><td>Stop after preprocessing.</td></tr><tr><th scope="row"><code>-S</code></th><td>Emit assembly.</td></tr><tr><th scope="row"><code>-c</code></th><td>Produce an object file without linking.</td></tr><tr><th scope="row"><code>-DDEBUG=1</code></th><td>Define the macro <code>DEBUG</code> as 1.</td></tr></tbody></table></section></div>
+<footer><strong>C23</strong> <code>int f();</code> now declares zero parameters. <code>auto n = 42;</code> infers <code>int</code>. Empty initialization such as <code>int a[4] = {};</code> sets all elements to zero. Compile in the intended language mode.</footer>
+</article>
+</main>
+<aside>Examples are independent. &nbsp; Further reading in the WG14 drafts &nbsp; <a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf">C11 foundations</a> &nbsp;·&nbsp; <a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3096.pdf">C23 changes</a></aside>
+<script>
+const jump=document.querySelector('select');
+const printButton=document.querySelector('button');
+const pages=[...document.querySelectorAll('article')];
+const links=document.querySelectorAll('nav a');
+for(const page of pages){
+ const group=document.createElement('optgroup');
+ group.label=page.querySelector('h1').textContent;
+ for(const section of page.querySelectorAll('section')){
+   const h=section.querySelector('h2');
+   const number=h.firstElementChild.textContent;
+   section.id='topic-'+number;
+   section.tabIndex=-1;
+   group.append(new Option(number+'  '+h.lastChild.textContent,section.id));
+ }
+ jump.append(group);
+}
+jump.onchange=()=>{
+ if(!jump.value)return;
+ const target=document.getElementById(jump.value);
+ target.focus({preventScroll:true});
+ target.scrollIntoView({block:'start'});
+ jump.selectedIndex=0;
+};
+jump.hidden=printButton.hidden=false;
+printButton.onclick=()=>window.print();
+function syncNav(){
+ let current=0;
+ pages.forEach((p,i)=>{if(p.getBoundingClientRect().top<=window.innerHeight*.32)current=i});
+ links.forEach((a,i)=>i===current?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
+}
+window.addEventListener('scroll',syncNav,{passive:true});
+window.addEventListener('resize',syncNav);
+syncNav();
+</script>
+</body>
+</html>
