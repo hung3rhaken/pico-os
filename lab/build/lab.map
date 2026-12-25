@@ -1,0 +1,102 @@
+
+There are no discarded input sections
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+CODE             0x10000000         0x00004000         xr
+RAM              0x30000000         0x00002000         xrw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+                0x30002000                        stack_top = (ORIGIN (RAM) + LENGTH (RAM))
+
+.vectors        0x10000000        0x8
+ *(.vectors)
+ .vectors       0x10000000        0x8 build/startup.o
+
+.text           0x10000008       0x12
+ *(.text*)
+ .text          0x10000008        0x0 build/startup.o
+ .text.reset    0x10000008        0xa build/startup.o
+                0x10000008                reset
+ .text          0x10000012        0x8 build/kernel.o
+                0x10000012                combine
+ *(.rodata*)
+LOAD build/startup.o
+LOAD build/kernel.o
+OUTPUT(build/lab.elf elf32-littlearm)
+LOAD linker stubs
+
+.data           0x1000001a        0x0
+ .data          0x1000001a        0x0 build/startup.o
+ .data          0x1000001a        0x0 build/kernel.o
+
+.igot.plt       0x1000001c        0x0
+ .igot.plt      0x1000001c        0x0 build/startup.o
+
+.glue_7         0x1000001c        0x0
+ .glue_7        0x1000001c        0x0 linker stubs
+
+.glue_7t        0x1000001c        0x0
+ .glue_7t       0x1000001c        0x0 linker stubs
+
+.vfp11_veneer   0x1000001c        0x0
+ .vfp11_veneer  0x1000001c        0x0 linker stubs
+
+.v4_bx          0x1000001c        0x0
+ .v4_bx         0x1000001c        0x0 linker stubs
+
+.iplt           0x1000001c        0x0
+ .iplt          0x1000001c        0x0 build/startup.o
+
+.rel.dyn        0x1000001c        0x0
+ .rel.iplt      0x1000001c        0x0 build/startup.o
+
+.bss            0x1000001a        0x0
+ .bss           0x1000001a        0x0 build/startup.o
+ .bss           0x1000001a        0x0 build/kernel.o
+
+.ARM.attributes
+                0x00000000       0x32
+ .ARM.attributes
+                0x00000000       0x24 build/startup.o
+ .ARM.attributes
+                0x00000024       0x34 build/kernel.o
+
+.comment        0x00000000       0x45
+ .comment       0x00000000       0x45 build/kernel.o
+                                 0x46 (size before relaxing)
+
+.debug_line     0x00000000       0x7b
+ .debug_line    0x00000000       0x39 build/startup.o
+ .debug_line    0x00000039       0x42 build/kernel.o
+
+.debug_info     0x00000000       0x93
+ .debug_info    0x00000000       0x26 build/startup.o
+ .debug_info    0x00000026       0x6d build/kernel.o
+
+.debug_abbrev   0x00000000       0x7a
+ .debug_abbrev  0x00000000       0x14 build/startup.o
+ .debug_abbrev  0x00000014       0x66 build/kernel.o
+
+.debug_aranges  0x00000000       0x40
+ .debug_aranges
+                0x00000000       0x20 build/startup.o
+ .debug_aranges
+                0x00000020       0x20 build/kernel.o
+
+.debug_str      0x00000000       0xea
+ .debug_str     0x00000000       0xea build/startup.o
+                                 0x3d (size before relaxing)
+ .debug_str     0x000000ea        0x0 build/kernel.o
+                                 0xdf (size before relaxing)
+
+.debug_loclists
+                0x00000000       0x24
+ .debug_loclists
+                0x00000000       0x24 build/kernel.o
+
+.debug_frame    0x00000000       0x20
+ .debug_frame   0x00000000       0x20 build/kernel.o

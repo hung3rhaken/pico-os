@@ -18,7 +18,9 @@ Choose the smallest trace that makes the disputed behavior visible:
 - For responsiveness, follow every path back to the main loop. Consider both
   a blocking call and an unbounded stream of otherwise quick operations.
 
-Test the decision on the host where possible. Check integer widths and signedness
+For syntax and straightforward expression checks, answer by inspection.
+Use a host test when requested or when it can resolve uncertainty about
+portable logic. Check integer widths and signedness
 before drawing conclusions about the device. Distinguish undefined C behavior
 from a predictable hardware operation.
 

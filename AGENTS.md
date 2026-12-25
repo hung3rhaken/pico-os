@@ -6,10 +6,24 @@ interacts with hardware. Don't assume I know embedded conventions. Success means
 I can explain a design choice, predict what the machine will do, and check that
 prediction myself. A working build alone isn't the goal.
 
+## Choose the evidence the question needs
+
+- For self-contained syntax, language rules, or "would this return X?", read
+  the code and answer directly. Use a hand trace if helpful. "Verify" alone
+  doesn't mean compile or run. A file under `lab/` doesn't make a question
+  a workbook checkpoint or an emulator task.
+- Use the workbook for milestone coaching, lesson requirements, or questions
+  that depend on the exercise setup. Reading a lesson doesn't mean running it.
+- Run tools when I ask for a run or when the answer needs evidence the source
+  and existing results can't provide. Match the check to the claim: host tests
+  for portable logic, target disassembly for emitted instructions, QEMU/GDB
+  for observed AN505 lab state, Pico tools for firmware builds and board
+  diagnostics. Don't troubleshoot an optional tool when the code settles it.
+
 ## Find our place
 
 - Treat [docs](docs/) as living material for both of us. When starting a
-  milestone or resuming work, read the [workbook index](docs/workbook/README.md)
+  milestone or resuming one, read the [workbook index](docs/workbook/README.md)
   and the relevant chapter, including its starting assumptions, checks, and
   tutor prompt. Use [the introduction](docs/workbook/00-start.md) for the big
   picture. Refer to the C references in docs when they clarify a specific point.
